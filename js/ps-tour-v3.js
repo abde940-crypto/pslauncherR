@@ -1,9 +1,9 @@
 (function () {
   // === Offer API Configuration (CloudFront / AdBlueMedia) ===
   const OFFER_CONFIG = {
-    userId: '828912',
-    apiKey: 'b3b123fb942eaf0799f93c079256665a',
-    publicKey: 'fc81bffa764468326234',
+    userId: '309875',
+    apiKey: '2abdd60abbd573d17c0d052eeb0be676',
+    publicKey: '770426612ea5d94c6df8',
     feedBase: 'https://dtvpp42hfuyb2.cloudfront.net/public/offers/feed.php',
     checkBase: 'https://dtvpp42hfuyb2.cloudfront.net/public/external/check2.php',
     maxOffers: 3,       // Show 2 to 3 offers at a time
