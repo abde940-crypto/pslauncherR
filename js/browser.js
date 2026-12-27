@@ -99,11 +99,33 @@
     async launch(id){
       const game=games.find(g=>g.id===id);
       if(!game)return unavailable('launch');
+      if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
+        window.psGamePlayer.open(game,'l4ukT5Ie-Go');
+        return {continued:true};
+      }
       if(window.cinema.active){window.cinema.play();return {continued:true}}
       await window.showVerification({...game,guideOnly:true});return {continued:true};
     },
-    async continueGame(id){if(!browserGames.has(id))return unavailable('continueGame');const host=await import('/js/launcher-play.js');return host.resumeBrowserGame(id);},
-    async closeGame(id){if(!browserGames.has(id))return unavailable('closeGame');const host=await import('/js/launcher-play.js');return host.closeBrowserGame(id);},
+    async continueGame(id){
+      if(!browserGames.has(id))return unavailable('continueGame');
+      if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
+        if(!window.psGamePlayer.isOpen()){
+          const game=games.find(g=>g.id===id);
+          if(game)window.psGamePlayer.open(game,'l4ukT5Ie-Go');
+        }
+        return {continued:true};
+      }
+      return unavailable('continueGame');
+    },
+    async closeGame(id){
+      if(!browserGames.has(id))return unavailable('closeGame');
+      if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
+        window.psGamePlayer.close();
+        emit('running:changed',[]);
+        return {closed:true};
+      }
+      return unavailable('closeGame');
+    },
     async gameFrame(id){if(browserGames.has(id))return null;return unavailable('gameFrame');},
     async media(){return {active:false,sessions:[],available:false};},async mediaPlaying(){return false;},
     async getVolume(){return {volume:null,muted:false,available:false};},async audioOutputs(){return [];},async audioInputs(){return [];},

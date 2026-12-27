@@ -1,0 +1,296 @@
+/* Full-screen console game video player overlay */
+body.gp-active {
+  overflow: hidden !important;
+}
+
+body.gp-active #key-guide,
+body.gp-active #touch-back {
+  display: none !important;
+}
+
+#ps-game-player {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 2147483000;
+  background: #000;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "SST", "Segoe UI", system-ui, -apple-system, sans-serif;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
+}
+
+#ps-game-player.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+#ps-game-player.is-idle {
+  cursor: none;
+}
+
+.gp-video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Cover 16:9 viewport cleanly with subtle overscan to crop YouTube edge overlays */
+.gp-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 0;
+  width: max(100vw, 177.7778vh);
+  height: max(56.25vw, 100vh);
+  transform: translate(-50%, -50%) scale(1.18);
+  transform-origin: center center;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+@supports (height: 100dvh) {
+  .gp-frame {
+    width: max(100vw, 177.7778dvh);
+    height: max(56.25vw, 100dvh);
+  }
+}
+
+.gp-frame.is-ready {
+  opacity: 1;
+}
+
+/* Transparent shield blocks accidental clicks on the embedded video */
+.gp-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* Console-style launch & buffering curtain hides YouTube's play button/spinner until smooth playback starts */
+.gp-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #111827 0%, #000 72%);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gp-intro.is-hidden {
+  opacity: 0;
+}
+
+.gp-intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+}
+
+.gp-intro-logo {
+  max-width: min(440px, 68vw);
+  max-height: min(170px, 28vh);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 36px rgba(0, 0, 0, 0.85));
+}
+
+.gp-intro-title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(22px, 3.2vw, 38px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.8);
+}
+
+.gp-intro-bar {
+  width: min(220px, 52vw);
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+
+.gp-intro-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--gp-progress, 0%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.7), #ffffff);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  transition: width 0.3s ease;
+}
+
+.gp-intro-bar.is-indeterminate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  animation: gp-sweep 1.25s ease-in-out infinite;
+}
+
+@keyframes gp-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Floating translucent top-right HUD (auto-fades when idle and unmuted) */
+.gp-hud {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#ps-game-player.is-hud-visible .gp-hud,
+#ps-game-player.is-muted .gp-hud,
+.gp-hud:hover,
+.gp-hud:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.gp-btn[hidden] {
+  display: none !important;
+}
+
+.gp-sound-prompt svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.gp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 16, 24, 0.68);
+  color: rgba(255, 255, 255, 0.94);
+  font: 500 13px/1 "SST", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.gp-btn:hover,
+.gp-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.55);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.gp-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.gp-btn:active {
+  transform: scale(0.97);
+}
+
+.gp-mute {
+  width: 40px;
+  padding: 0;
+}
+
+.gp-mute svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.gp-exit kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ps-game-player,
+  #ps-game-player.is-open,
+  .gp-frame,
+  .gp-intro,
+  .gp-hud,
+  .gp-btn {
+    transition: none;
+  }
+  .gp-intro-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 520px) {
+  .gp-hud {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    gap: 8px;
+  }
+  .gp-btn {
+    height: 36px;
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  .gp-mute {
+    width: 36px;
+  }
+  .gp-exit kbd {
+    display: none;
+  }
+}
