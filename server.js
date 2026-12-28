@@ -37,6 +37,8 @@ app.use(
         rel.startsWith('sounds/')
       ) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (rel === 'js/dist/chunk-6H3MMM2L.js') {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       } else if (rel.startsWith('js/dist/') || rel.startsWith('css/')) {
         res.setHeader('Cache-Control', 'public, max-age=604800');
       }

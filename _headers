@@ -16,6 +16,9 @@
 /sounds/*
   Cache-Control: public, max-age=31536000, immutable
 
+/js/dist/chunk-6H3MMM2L.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /js/dist/*
   Cache-Control: public, max-age=604800
 

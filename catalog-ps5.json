@@ -1,36 +1,5 @@
 [
  {
-  "id": "browser-ufc-6",
-  "name": "EA SPORTS UFC 6 Ultimate Edition",
-  "source": "manual",
-  "platform": "ps5",
-  "category": "game",
-  "installed": true,
-  "favorite": true,
-  "hidden": false,
-  "guideOnly": true,
-  "art": {
-   "grid": "cover",
-   "capsule": "cover",
-   "banner": "cover",
-   "hero": "hero",
-   "tall": "tall",
-   "card": "card"
-  },
-  "fastArt": {
-   "cover": "/assets/ps5/ufc-6/cover.webp",
-   "hero": "/assets/ps5/ufc-6/background.webp",
-   "tall": "/assets/ps5/ufc-6/tall.webp",
-   "card": "/assets/ps5/ufc-6/card.webp"
-  },
-  "screenshots": [],
-  "meta": {
-   "title": "EA SPORTS UFC 6 Ultimate Edition",
-   "description": "One or two sponsored offers unlock a guide for streaming this game from your own PS5."
-  },
-  "titleInArt": true
- },
- {
   "id": "browser-grand-theft-auto-vi",
   "name": "Grand Theft Auto VI",
   "source": "manual",
@@ -61,6 +30,37 @@
    "title": "Grand Theft Auto VI",
    "description": "One or two sponsored offers unlock a guide for streaming this game from your own PS5."
   }
+ },
+ {
+  "id": "browser-ufc-6",
+  "name": "EA SPORTS UFC 6 Ultimate Edition",
+  "source": "manual",
+  "platform": "ps5",
+  "category": "game",
+  "installed": true,
+  "favorite": true,
+  "hidden": false,
+  "guideOnly": true,
+  "art": {
+   "grid": "cover",
+   "capsule": "cover",
+   "banner": "cover",
+   "hero": "hero",
+   "tall": "tall",
+   "card": "card"
+  },
+  "fastArt": {
+   "cover": "/assets/ps5/ufc-6/cover.webp",
+   "hero": "/assets/ps5/ufc-6/background.webp",
+   "tall": "/assets/ps5/ufc-6/tall.webp",
+   "card": "/assets/ps5/ufc-6/card.webp"
+  },
+  "screenshots": [],
+  "meta": {
+   "title": "EA SPORTS UFC 6 Ultimate Edition",
+   "description": "One or two sponsored offers unlock a guide for streaming this game from your own PS5."
+  },
+  "titleInArt": true
  },
  {
   "id": "browser-marvels-spider-man-2",

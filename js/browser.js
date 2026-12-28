@@ -33,7 +33,7 @@
   function offline(){throw new Error('Live services are disabled in this local browser version.');}
   // One hand-picked catalog of strong PS5 games, already in its display order.
   async function collection(){
-    const all=await fetch('/catalog-ps5.json?v=l202-28').then(r=>r.json())
+    const all=await fetch('/catalog-ps5.json?v=l202-39').then(r=>r.json())
     all.forEach((g,i)=>{g.homeRank=g.libraryRank=i})
     // Phones load background pictures made for their size.
     if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820)return JSON.parse(JSON.stringify(all).replace(/\/background\.webp(\.webp)?"/g,'/background-m.webp"'))
