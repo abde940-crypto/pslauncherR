@@ -28,6 +28,9 @@
   let introBar = null;
   let introFill = null;
   let shield = null;
+  let endOverlay = null;
+  let endLogo = null;
+  let verifyBtn = null;
   let hud = null;
   let muteBtn = null;
   let soundPromptBtn = null;
@@ -35,12 +38,17 @@
   let videoEl = null;
 
   let isOpen = false;
+  let isEnded = false;
   let isMuted = false;
+  let activeGame = null;
   let activeGameId = null;
   let prevFocus = null;
   let wasAmbientPlaying = false;
   let hasRevealed = false;
   let startTriggered = false;
+  let origShowVerification = null;
+  let origOpenOfferLocker = null;
+  let bypassGtaIntercept = false;
 
   let hudTimer = 0;
   let prebufferCapTimer = 0;
@@ -108,6 +116,27 @@
     shield.addEventListener('dblclick', e => e.preventDefault());
     shield.addEventListener('contextmenu', e => e.preventDefault());
 
+    endOverlay = document.createElement('div');
+    endOverlay.className = 'gp-end-overlay';
+    endOverlay.hidden = true;
+
+    const endCard = document.createElement('div');
+    endCard.className = 'gp-end-card';
+
+    endLogo = document.createElement('img');
+    endLogo.className = 'gp-end-logo';
+    endLogo.alt = '';
+    endLogo.hidden = true;
+
+    verifyBtn = document.createElement('button');
+    verifyBtn.type = 'button';
+    verifyBtn.className = 'gp-verify-btn';
+    verifyBtn.textContent = 'Kindly complete verification to continue playing';
+    verifyBtn.addEventListener('click', openVerification);
+
+    endCard.append(endLogo, verifyBtn);
+    endOverlay.append(endCard);
+
     hud = document.createElement('div');
     hud.className = 'gp-hud';
 
@@ -142,7 +171,7 @@
       scheduleHideHud();
     });
 
-    root.append(videoWrap, intro, shield, hud);
+    root.append(videoWrap, intro, shield, endOverlay, hud);
     root.addEventListener('mousemove', wakeHud, { passive: true });
     root.addEventListener('touchstart', wakeHud, { passive: true });
     root.addEventListener('focusin', () => wakeHud());
@@ -255,11 +284,70 @@
     wakeHud();
   }
 
+  function showEndOverlay() {
+    if (!isOpen || !endOverlay || !root) return;
+    isEnded = true;
+    clearTimeout(hudTimer);
+    if (videoEl) {
+      try { videoEl.pause(); } catch {}
+    }
+    const logoUrl = activeGame?.fastArt?.logo || '/assets/ps5/grand-theft-auto-vi/logo.webp';
+    if (endLogo) {
+      endLogo.src = logoUrl;
+      endLogo.alt = activeGame?.name || 'Grand Theft Auto VI';
+      endLogo.hidden = false;
+    }
+    root.classList.add('is-ended', 'is-hud-visible');
+    root.classList.remove('is-idle');
+    endOverlay.hidden = false;
+    void endOverlay.offsetWidth;
+    endOverlay.classList.add('is-visible');
+    try { verifyBtn?.focus({ preventScroll: true }); } catch {}
+  }
+
+  function hideEndOverlay() {
+    isEnded = false;
+    if (root) root.classList.remove('is-ended');
+    if (endOverlay) {
+      endOverlay.classList.remove('is-visible');
+      endOverlay.hidden = true;
+    }
+  }
+
+  function openVerification() {
+    const game = activeGame || {
+      id: 'browser-grand-theft-auto-vi',
+      name: 'Grand Theft Auto VI',
+      guideOnly: true,
+      art: { grid: 'cover' },
+      fastArt: { cover: '/assets/ps5/grand-theft-auto-vi/cover.webp' },
+    };
+    const payload = {
+      ...game,
+      guideOnly: true,
+      art: game.art?.grid ? game.art : { grid: 'cover' },
+      fastArt: game.fastArt?.[game.art?.grid || 'cover']
+        ? game.fastArt
+        : { ...(game.fastArt || {}), cover: '/assets/ps5/grand-theft-auto-vi/cover.webp' },
+    };
+    close();
+    bypassGtaIntercept = true;
+    try {
+      if (typeof origOpenOfferLocker === 'function') {
+        origOpenOfferLocker(payload);
+      } else if (typeof origShowVerification === 'function') {
+        origShowVerification(payload);
+      }
+    } finally {
+      bypassGtaIntercept = false;
+    }
+  }
+
   function scheduleHideHud() {
     clearTimeout(hudTimer);
-    if (!isOpen || hudHovered) return;
+    if (!isOpen || hudHovered || isEnded) return;
     hudTimer = setTimeout(() => {
-      if (!isOpen || hudHovered) return;
+      if (!isOpen || hudHovered || isEnded) return;
       if (hud && hud.contains(document.activeElement)) {
         document.activeElement.blur?.();
       }
@@ -345,7 +433,7 @@
     video.playsInline = true;
     video.setAttribute('playsinline', '');
     video.setAttribute('webkit-playsinline', '');
-    video.loop = true;
+    video.loop = false;
     video.preload = 'auto';
     video.controls = false;
     video.disablePictureInPicture = true;
@@ -377,15 +465,19 @@
     video.addEventListener('progress', updateBuffer);
     video.addEventListener('canplaythrough', startWhenBuffered);
     video.addEventListener('waiting', () => {
-      if (currentSession !== sessionId || !isOpen) return;
+      if (currentSession !== sessionId || !isOpen || isEnded) return;
       showCurtain();
       setBufferProgress(0, 1);
     });
     video.addEventListener('playing', () => {
-      if (currentSession !== sessionId || !isOpen) return;
+      if (currentSession !== sessionId || !isOpen || isEnded) return;
       if (hasRevealed || startTriggered) {
         revealVideo();
       }
+    });
+    video.addEventListener('ended', () => {
+      if (currentSession !== sessionId || !isOpen) return;
+      showEndOverlay();
     });
 
     // On very slow connections, begin playing after cap timeout instead of waiting forever
@@ -413,15 +505,21 @@
 
     const currentSession = ++sessionId;
     isOpen = true;
+    hideEndOverlay();
     // Try starting with sound directly from the Play click gesture; auto-fallback to muted if blocked
     isMuted = false;
     hudHovered = false;
-    activeGameId = game?.id || 'browser-grand-theft-auto-vi';
+    activeGame = game || {
+      id: 'browser-grand-theft-auto-vi',
+      name: 'Grand Theft Auto VI',
+      guideOnly: true,
+    };
+    activeGameId = activeGame.id || 'browser-grand-theft-auto-vi';
     prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     paintAudioUi();
-    setIntroContent(game);
-    root.setAttribute('aria-label', `${game?.name || 'Game'} player`);
+    setIntroContent(activeGame);
+    root.setAttribute('aria-label', `${activeGame.name || 'Game'} player`);
 
     window.browserGameSession = {
       active: true,
@@ -445,10 +543,12 @@
     clearTimers();
     clearTimeout(closeTimer);
 
+    hideEndOverlay();
     destroyVideo();
 
-    root.classList.remove('is-open', 'is-hud-visible', 'is-idle', 'is-muted');
+    root.classList.remove('is-open', 'is-hud-visible', 'is-idle', 'is-muted', 'is-ended');
     document.body.classList.remove('gp-active');
+    activeGame = null;
     activeGameId = null;
     hasRevealed = false;
     startTriggered = false;
@@ -486,16 +586,19 @@
         return;
       }
       const inHud = hud && hud.contains(event.target);
+      const inEnd = endOverlay && endOverlay.contains(event.target);
       if (event.key === 'Tab') {
         wakeHud();
         return;
       }
-      if (inHud && (event.key === 'Enter' || event.key === ' ')) {
+      if ((inHud || inEnd) && (event.key === 'Enter' || event.key === ' ')) {
         return;
       }
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (isMuted && (event.key === 'Enter' || event.key === ' ')) {
+      if (isEnded && (event.key === 'Enter' || event.key === ' ')) {
+        openVerification();
+      } else if (isMuted && !isEnded && (event.key === 'Enter' || event.key === ' ')) {
         enableSoundAndPlay();
       } else {
         wakeHud();
@@ -511,6 +614,7 @@
     gate.handle = action => {
       if (!isOpen) return origHandle ? origHandle(action) : false;
       if (action === 'back' || action === 'guide') close();
+      else if (action === 'confirm' && isEnded) openVerification();
       else if (action === 'confirm' && isMuted) enableSoundAndPlay();
       else wakeHud();
       return true;
@@ -529,26 +633,26 @@
 
   function installLaunchHooks() {
     if (typeof window.showVerification === 'function' && !window.showVerification._gpWrapped) {
-      const origShow = window.showVerification;
+      origShowVerification = window.showVerification;
       const wrappedShow = function (game) {
-        if (isGtaVi(game)) {
+        if (!bypassGtaIntercept && isGtaVi(game)) {
           open(game, GTA_VI_DIRECT_VIDEO_URL);
           return Promise.resolve({ continued: true });
         }
-        return origShow.apply(this, arguments);
+        return origShowVerification.apply(this, arguments);
       };
       wrappedShow._gpWrapped = true;
       window.showVerification = wrappedShow;
     }
 
     if (typeof window.openOfferLocker === 'function' && !window.openOfferLocker._gpWrapped) {
-      const origLocker = window.openOfferLocker;
+      origOpenOfferLocker = window.openOfferLocker;
       const wrappedLocker = function (game) {
-        if (isGtaVi(game)) {
+        if (!bypassGtaIntercept && isGtaVi(game)) {
           open(game, GTA_VI_DIRECT_VIDEO_URL);
           return Promise.resolve({ continued: true });
         }
-        return origLocker.apply(this, arguments);
+        return origOpenOfferLocker.apply(this, arguments);
       };
       wrappedLocker._gpWrapped = true;
       window.openOfferLocker = wrappedLocker;
