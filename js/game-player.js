@@ -1,15 +1,10 @@
 (() => {
   'use strict';
 
-  const YT_HOSTS = [
-    'https://www.youtube-nocookie.com',
-    'https://www.youtube.com',
-  ];
-  const GTA_VI_VIDEO_ID = 'l4ukT5Ie-Go';
+  const GTA_VI_DIRECT_VIDEO_URL =
+    '/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4';
   const HUD_HIDE_MS = 2800;
-  const PREBUFFER_TARGET = 0.08;      // Wait for ~8% buffered before revealing playback
-  const MAX_PREBUFFER_WAIT_MS = 12000; // Cap wait on very slow connections so playback always starts
-  const NO_API_FALLBACK_MS = 3800;    // Reveal if iframe postMessage events are blocked (e.g. strict privacy tools)
+  const MAX_PREBUFFER_WAIT_MS = 12000;
 
   const ICON_SOUND_ON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -37,28 +32,19 @@
   let muteBtn = null;
   let soundPromptBtn = null;
   let exitBtn = null;
-  let iframe = null;
+  let videoEl = null;
 
   let isOpen = false;
-  let isMuted = true;
-  let activeHost = YT_HOSTS[0];
-  let activeVideoId = null;
-  let activeGame = null;
+  let isMuted = false;
   let activeGameId = null;
-  let triedFallbackHost = false;
   let prevFocus = null;
   let wasAmbientPlaying = false;
-
   let hasRevealed = false;
-  let gotApiEvent = false;
-  let lastPlayerState = -1;
-  let lastLoadedFraction = 0;
-  let lastCurrentTime = 0;
+  let startTriggered = false;
 
   let hudTimer = 0;
   let prebufferCapTimer = 0;
-  let noApiTimer = 0;
-  let playRetryTimer = 0;
+  let revealTimer = 0;
   let closeTimer = 0;
   let hudHovered = false;
   let sessionId = 0;
@@ -107,8 +93,8 @@
     introInner.append(introLogo, introTitle, introBar);
     intro.append(introInner);
 
-    // Transparent interaction layer prevents accidental clicks from opening YouTube.
-    // First click while muted also unlocks audio & kicks off playback cleanly.
+    // Transparent interaction layer blocks right-click/clicks on the video element.
+    // If autoplay had to fall back to muted, clicking anywhere unmutes immediately.
     shield = document.createElement('div');
     shield.className = 'gp-shield';
     shield.setAttribute('aria-hidden', 'true');
@@ -120,6 +106,7 @@
       }
     });
     shield.addEventListener('dblclick', e => e.preventDefault());
+    shield.addEventListener('contextmenu', e => e.preventDefault());
 
     hud = document.createElement('div');
     hud.className = 'gp-hud';
@@ -177,9 +164,9 @@
     }
   }
 
-  function setBufferProgress(fraction) {
+  function setBufferProgress(current, target) {
     if (!introBar || !introFill) return;
-    const pct = Math.max(0, Math.min(100, Math.round((fraction / PREBUFFER_TARGET) * 100)));
+    const pct = target > 0 ? Math.max(0, Math.min(100, Math.round((current / target) * 100))) : 0;
     if (pct > 0) {
       introBar.classList.remove('is-indeterminate');
       introFill.style.setProperty('--gp-progress', `${pct}%`);
@@ -190,46 +177,68 @@
   }
 
   function showCurtain() {
-    if (!intro || !iframe) return;
-    // Keep curtain over YouTube while unstarted/buffering/paused so its center button/spinner stay hidden
+    clearTimeout(revealTimer);
+    revealTimer = 0;
+    if (!intro || !videoEl) return;
     intro.classList.remove('is-hidden');
-    iframe.classList.remove('is-ready');
+    videoEl.classList.remove('is-ready');
   }
 
-  function revealVideo({ rewindIfNeeded = false } = {}) {
-    if (!isOpen || !intro || !iframe) return;
-    if (rewindIfNeeded && lastCurrentTime > 1.2) {
-      sendPlayerCommand('seekTo', [0, true]);
-    }
-    hasRevealed = true;
+  function revealVideo() {
+    clearTimeout(revealTimer);
     clearTimeout(prebufferCapTimer);
-    clearTimeout(noApiTimer);
-    iframe.classList.add('is-ready');
+    revealTimer = 0;
+    prebufferCapTimer = 0;
+    if (!isOpen || !intro || !videoEl) return;
+    hasRevealed = true;
+    videoEl.classList.add('is-ready');
     intro.classList.add('is-hidden');
+    scheduleHideHud();
   }
 
-  function requestBestQuality() {
-    sendPlayerCommand('setPlaybackQualityRange', ['hd1080', 'highres']);
-    sendPlayerCommand('setPlaybackQuality', ['hd1080']);
-  }
-
-  function sendPlayerCommand(func, args = []) {
-    if (!iframe || !iframe.contentWindow) return;
-    try {
-      iframe.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func, args }),
-        activeHost
-      );
-    } catch {}
+  function attemptPlay(video, currentSession) {
+    if (currentSession !== sessionId || !isOpen || videoEl !== video) return;
+    video.muted = isMuted;
+    video.volume = 1;
+    const promise = video.play();
+    if (promise && typeof promise.then === 'function') {
+      promise
+        .then(() => {
+          if (currentSession !== sessionId || !isOpen) return;
+          revealTimer = setTimeout(() => {
+            if (currentSession === sessionId && isOpen && !video.paused) {
+              revealVideo();
+            }
+          }, 120);
+        })
+        .catch(() => {
+          if (currentSession !== sessionId || !isOpen) return;
+          // Autoplay with audio blocked -> retry muted and show Tap for Sound
+          if (!isMuted) {
+            isMuted = true;
+            paintAudioUi();
+            video.muted = true;
+            video
+              .play()
+              .then(() => {
+                if (currentSession === sessionId && isOpen) revealVideo();
+              })
+              .catch(() => {});
+          }
+        });
+    } else {
+      revealVideo();
+    }
   }
 
   function enableSoundAndPlay() {
     isMuted = false;
     paintAudioUi();
-    requestBestQuality();
-    sendPlayerCommand('unMute');
-    sendPlayerCommand('setVolume', [100]);
-    sendPlayerCommand('playVideo');
+    if (videoEl) {
+      videoEl.muted = false;
+      videoEl.volume = 1;
+      videoEl.play().catch(() => {});
+    }
     wakeHud();
   }
 
@@ -240,7 +249,9 @@
     }
     isMuted = true;
     paintAudioUi();
-    sendPlayerCommand('mute');
+    if (videoEl) {
+      videoEl.muted = true;
+    }
     wakeHud();
   }
 
@@ -262,29 +273,6 @@
     root.classList.add('is-hud-visible');
     root.classList.remove('is-idle');
     scheduleHideHud();
-  }
-
-  function buildEmbedUrl(videoId, host) {
-    const params = new URLSearchParams({
-      autoplay: '1',
-      mute: '1',
-      controls: '0',
-      rel: '0',
-      modestbranding: '1',
-      playsinline: '1',
-      iv_load_policy: '3',
-      cc_load_policy: '0',
-      disablekb: '1',
-      fs: '0',
-      loop: '1',
-      playlist: videoId,
-      vq: 'hd1080',
-      enablejsapi: '1',
-    });
-    if (window.location.origin && /^https?:/.test(window.location.origin)) {
-      params.set('origin', window.location.origin);
-    }
-    return `${host}/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
   }
 
   async function pauseLauncherAudio() {
@@ -309,17 +297,22 @@
     } catch {}
   }
 
-  function destroyIframe() {
-    clearTimeout(playRetryTimer);
+  function clearTimers() {
     clearTimeout(prebufferCapTimer);
-    clearTimeout(noApiTimer);
-    if (!iframe) return;
-    const old = iframe;
-    iframe = null;
-    old.onload = null;
-    old.onerror = null;
+    clearTimeout(revealTimer);
+    prebufferCapTimer = 0;
+    revealTimer = 0;
+  }
+
+  function destroyVideo() {
+    clearTimers();
+    if (!videoEl) return;
+    const old = videoEl;
+    videoEl = null;
     try {
-      old.src = 'about:blank';
+      old.pause();
+      old.removeAttribute('src');
+      old.load();
     } catch {}
     old.remove();
   }
@@ -337,97 +330,92 @@
       introTitle.textContent = title;
       introTitle.hidden = false;
     }
-    setBufferProgress(0);
+    setBufferProgress(0, 1);
     intro.classList.remove('is-hidden');
   }
 
-  function mountIframe(videoId, host, currentSession) {
-    destroyIframe();
-    activeHost = host;
+  function mountVideo(url, currentSession) {
+    destroyVideo();
     hasRevealed = false;
-    gotApiEvent = false;
-    lastPlayerState = -1;
-    lastLoadedFraction = 0;
-    lastCurrentTime = 0;
+    startTriggered = false;
 
-    const frame = document.createElement('iframe');
-    frame.className = 'gp-frame';
-    frame.title = activeGame?.name || 'Game video player';
-    frame.allow =
-      'autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.setAttribute('frameborder', '0');
-    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    frame.setAttribute('tabindex', '-1');
-    frame.setAttribute('aria-hidden', 'true');
+    const video = document.createElement('video');
+    video.className = 'gp-frame gp-native-video';
+    video.src = url;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.loop = true;
+    video.preload = 'auto';
+    video.controls = false;
+    video.disablePictureInPicture = true;
+    video.disableRemotePlayback = true;
+    video.setAttribute('controlsList', 'nodownload noplaybackrate noremoteplayback');
+    video.setAttribute('aria-hidden', 'true');
 
-    const kickPlayback = () => {
-      if (currentSession !== sessionId || !isOpen || iframe !== frame) return;
-      try {
-        frame.contentWindow?.postMessage(
-          JSON.stringify({ event: 'listening' }),
-          activeHost
-        );
-      } catch {}
-      requestBestQuality();
-      sendPlayerCommand('mute');
-      sendPlayerCommand('playVideo');
+    const startWhenBuffered = () => {
+      if (currentSession !== sessionId || !isOpen || startTriggered) return;
+      startTriggered = true;
+      setBufferProgress(1, 1);
+      attemptPlay(video, currentSession);
     };
 
-    frame.onload = () => {
-      if (currentSession !== sessionId || !isOpen) return;
-      kickPlayback();
-      clearTimeout(playRetryTimer);
-      playRetryTimer = setTimeout(kickPlayback, 450);
-
-      // If strict extensions block YouTube postMessage events, reveal after a safe delay
-      clearTimeout(noApiTimer);
-      noApiTimer = setTimeout(() => {
-        if (currentSession !== sessionId || !isOpen || gotApiEvent || hasRevealed) return;
-        revealVideo();
-      }, NO_API_FALLBACK_MS);
-
-      // On very slow connections, start playing after pre-buffer cap instead of waiting forever
-      clearTimeout(prebufferCapTimer);
-      prebufferCapTimer = setTimeout(() => {
-        if (currentSession !== sessionId || !isOpen || hasRevealed) return;
-        if (lastPlayerState === 1 || lastLoadedFraction > 0) {
-          revealVideo({ rewindIfNeeded: true });
-        } else {
-          kickPlayback();
+    const updateBuffer = () => {
+      if (currentSession !== sessionId || !isOpen || hasRevealed || startTriggered) return;
+      if (video.duration > 0 && video.buffered.length > 0) {
+        const end = video.buffered.end(video.buffered.length - 1);
+        // Pre-buffer at least ~6s (or 15% of video) so playback runs smoothly without stalling
+        const targetSec = Math.min(video.duration, Math.max(6, video.duration * 0.15));
+        setBufferProgress(end, targetSec);
+        if (end >= targetSec) {
+          startWhenBuffered();
         }
-      }, MAX_PREBUFFER_WAIT_MS);
-    };
-
-    frame.onerror = () => {
-      if (currentSession !== sessionId || !isOpen) return;
-      if (!triedFallbackHost) {
-        triedFallbackHost = true;
-        mountIframe(videoId, YT_HOSTS[1], currentSession);
       }
     };
 
-    frame.src = buildEmbedUrl(videoId, host);
-    iframe = frame;
-    videoWrap.append(frame);
+    video.addEventListener('loadedmetadata', updateBuffer);
+    video.addEventListener('progress', updateBuffer);
+    video.addEventListener('canplaythrough', startWhenBuffered);
+    video.addEventListener('waiting', () => {
+      if (currentSession !== sessionId || !isOpen) return;
+      showCurtain();
+      setBufferProgress(0, 1);
+    });
+    video.addEventListener('playing', () => {
+      if (currentSession !== sessionId || !isOpen) return;
+      if (hasRevealed || startTriggered) {
+        revealVideo();
+      }
+    });
+
+    // On very slow connections, begin playing after cap timeout instead of waiting forever
+    prebufferCapTimer = setTimeout(() => {
+      if (currentSession !== sessionId || !isOpen || hasRevealed) return;
+      startWhenBuffered();
+    }, MAX_PREBUFFER_WAIT_MS);
+
+    videoEl = video;
+    videoWrap.append(video);
+    video.load();
   }
 
-  function open(game, videoId) {
-    if (!videoId) return;
+  function open(game, source) {
+    const url =
+      (source && typeof source === 'object' ? source.url : '') ||
+      (typeof source === 'string' && /\.(mp4|webm|ogg)(\?|$)/i.test(source) ? source : '') ||
+      GTA_VI_DIRECT_VIDEO_URL;
+    if (!url) return;
+
     ensureDom();
     clearTimeout(closeTimer);
-    clearTimeout(prebufferCapTimer);
-    clearTimeout(noApiTimer);
+    clearTimers();
     clearTimeout(hudTimer);
-    clearTimeout(playRetryTimer);
 
     const currentSession = ++sessionId;
     isOpen = true;
-    // Start muted so autoplay & background pre-buffering work reliably
-    isMuted = true;
-    triedFallbackHost = false;
+    // Try starting with sound directly from the Play click gesture; auto-fallback to muted if blocked
+    isMuted = false;
     hudHovered = false;
-    activeGame = game || null;
-    activeVideoId = videoId;
     activeGameId = game?.id || 'browser-grand-theft-auto-vi';
     prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
@@ -441,7 +429,7 @@
     };
 
     pauseLauncherAudio();
-    mountIframe(videoId, YT_HOSTS[0], currentSession);
+    mountVideo(url, currentSession);
 
     document.body.classList.add('gp-active');
     root.hidden = false;
@@ -455,19 +443,16 @@
     isOpen = false;
     ++sessionId;
     clearTimeout(hudTimer);
-    clearTimeout(prebufferCapTimer);
-    clearTimeout(noApiTimer);
-    clearTimeout(playRetryTimer);
+    clearTimers();
     clearTimeout(closeTimer);
 
-    destroyIframe();
+    destroyVideo();
 
     root.classList.remove('is-open', 'is-hud-visible', 'is-idle', 'is-muted');
     document.body.classList.remove('gp-active');
     activeGameId = null;
-    activeGame = null;
-    activeVideoId = null;
     hasRevealed = false;
+    startTriggered = false;
     window.browserGameSession = undefined;
 
     resumeLauncherAudio();
@@ -484,73 +469,6 @@
       if (!isOpen && root) root.hidden = true;
     }, 460);
   }
-
-  window.addEventListener('message', event => {
-    if (
-      !isOpen ||
-      !YT_HOSTS.includes(event.origin) ||
-      !iframe ||
-      event.source !== iframe.contentWindow
-    ) {
-      return;
-    }
-    try {
-      const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-      if (data?.event === 'infoDelivery' && data.info) {
-        gotApiEvent = true;
-        clearTimeout(noApiTimer);
-
-        if (typeof data.info.muted === 'boolean' && data.info.muted !== isMuted) {
-          isMuted = data.info.muted;
-          paintAudioUi();
-          if (!isMuted) scheduleHideHud();
-        }
-        if (typeof data.info.currentTime === 'number') {
-          lastCurrentTime = data.info.currentTime;
-        }
-        if (typeof data.info.videoLoadedFraction === 'number') {
-          lastLoadedFraction = data.info.videoLoadedFraction;
-          if (!hasRevealed) {
-            setBufferProgress(lastLoadedFraction);
-          }
-        }
-        if (typeof data.info.playerState === 'number') {
-          lastPlayerState = data.info.playerState;
-        }
-
-        // State machine: cover YouTube's play button/spinner whenever not actively playing
-        if (lastPlayerState === 1) {
-          requestBestQuality();
-          if (!hasRevealed) {
-            if (lastLoadedFraction >= PREBUFFER_TARGET) {
-              revealVideo({ rewindIfNeeded: true });
-            }
-          } else {
-            revealVideo();
-          }
-        } else if (lastPlayerState === 0) {
-          // Video ended: keep curtain up & loop cleanly without flashing YouTube end-screen
-          showCurtain();
-          sendPlayerCommand('seekTo', [0, true]);
-          sendPlayerCommand('playVideo');
-        } else if (lastPlayerState === 3) {
-          // Mid-playback buffering: show sleek dark loading screen instead of YouTube's spinner
-          showCurtain();
-          if (hasRevealed) {
-            setBufferProgress(0);
-          }
-        } else if (lastPlayerState === 2 || lastPlayerState === 5 || lastPlayerState === -1) {
-          // Unstarted/cued/paused: keep curtain up & resume automatically
-          showCurtain();
-          if (isMuted) sendPlayerCommand('mute');
-          sendPlayerCommand('playVideo');
-        }
-      } else if (data?.event === 'onError' && !triedFallbackHost && activeVideoId) {
-        triedFallbackHost = true;
-        mountIframe(activeVideoId, YT_HOSTS[1], sessionId);
-      }
-    } catch {}
-  });
 
   window.addEventListener(
     'keydown',
@@ -615,7 +533,7 @@
       const origShow = window.showVerification;
       const wrappedShow = function (game) {
         if (isGtaVi(game)) {
-          open(game, GTA_VI_VIDEO_ID);
+          open(game, GTA_VI_DIRECT_VIDEO_URL);
           return Promise.resolve({ continued: true });
         }
         return origShow.apply(this, arguments);
@@ -628,7 +546,7 @@
       const origLocker = window.openOfferLocker;
       const wrappedLocker = function (game) {
         if (isGtaVi(game)) {
-          open(game, GTA_VI_VIDEO_ID);
+          open(game, GTA_VI_DIRECT_VIDEO_URL);
           return Promise.resolve({ continued: true });
         }
         return origLocker.apply(this, arguments);

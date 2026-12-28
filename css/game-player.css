@@ -74,6 +74,16 @@ body.gp-active #touch-back {
   opacity: 1;
 }
 
+.gp-native-video {
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+
 /* Transparent shield blocks accidental clicks on the embedded video */
 .gp-shield {
   position: absolute;

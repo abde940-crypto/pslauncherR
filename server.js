@@ -32,6 +32,7 @@ app.use(
       const rel = path.relative(__dirname, filePath).replaceAll(path.sep, '/');
       if (
         rel.startsWith('assets/') ||
+        rel.startsWith('public/assets/') ||
         rel.startsWith('fonts/') ||
         rel.startsWith('sounds/')
       ) {

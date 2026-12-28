@@ -100,7 +100,7 @@
       const game=games.find(g=>g.id===id);
       if(!game)return unavailable('launch');
       if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
-        window.psGamePlayer.open(game,'l4ukT5Ie-Go');
+        window.psGamePlayer.open(game,'/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4');
         return {continued:true};
       }
       if(window.cinema.active){window.cinema.play();return {continued:true}}
@@ -111,7 +111,7 @@
       if(id==='browser-grand-theft-auto-vi'&&window.psGamePlayer){
         if(!window.psGamePlayer.isOpen()){
           const game=games.find(g=>g.id===id);
-          if(game)window.psGamePlayer.open(game,'l4ukT5Ie-Go');
+          if(game)window.psGamePlayer.open(game,'/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4');
         }
         return {continued:true};
       }
