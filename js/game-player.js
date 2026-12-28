@@ -3,7 +3,7 @@
 
   const GTA_VI_DIRECT_VIDEO_URL =
     '/public/assets/aistudio/GTA_6_Loading_Screen__FULL____First_Look__36e9e3e2.mp4';
-  const HUD_HIDE_MS = 2800;
+  const HUD_HIDE_MS = 2200;
   const MAX_PREBUFFER_WAIT_MS = 12000;
 
   const ICON_SOUND_ON =
@@ -257,9 +257,9 @@
 
   function scheduleHideHud() {
     clearTimeout(hudTimer);
-    if (!isOpen || hudHovered || isMuted) return;
+    if (!isOpen || hudHovered) return;
     hudTimer = setTimeout(() => {
-      if (!isOpen || hudHovered || isMuted) return;
+      if (!isOpen || hudHovered) return;
       if (hud && hud.contains(document.activeElement)) {
         document.activeElement.blur?.();
       }
@@ -434,8 +434,7 @@
     document.body.classList.add('gp-active');
     root.hidden = false;
     void root.offsetWidth;
-    root.classList.add('is-open');
-    wakeHud();
+    root.classList.add('is-open', 'is-idle');
   }
 
   function close() {

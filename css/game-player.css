@@ -84,6 +84,18 @@ body.gp-active #touch-back {
   transform: none;
 }
 
+.gp-native-video::-webkit-media-controls,
+.gp-native-video::-webkit-media-controls-enclosure,
+.gp-native-video::-webkit-media-controls-panel,
+.gp-native-video::-webkit-media-controls-play-button,
+.gp-native-video::-webkit-media-controls-start-playback-button,
+.gp-native-video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* Transparent shield blocks accidental clicks on the embedded video */
 .gp-shield {
   position: absolute;
@@ -190,7 +202,6 @@ body.gp-active #touch-back {
 }
 
 #ps-game-player.is-hud-visible .gp-hud,
-#ps-game-player.is-muted .gp-hud,
 .gp-hud:hover,
 .gp-hud:focus-within {
   opacity: 1;
