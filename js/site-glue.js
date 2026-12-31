@@ -7,8 +7,8 @@
     window.metroGate.open(from, kind, logos[kind], done);
   };
   window.cinema = { active: false, label: text => text, toggle() {} };
-  const SEO_TITLE = 'PS Launcher – PlayStation UI Simulator | pslauncher.live';
-  const CANONICAL_ORIGIN = 'https://pslauncher.live';
+  const SEO_TITLE = 'PS Launcher – PlayStation UI Simulator | pslauncher.site';
+  const CANONICAL_ORIGIN = 'https://pslauncher.site';
   document.title = SEO_TITLE;
 
   function syncCanonical() {
