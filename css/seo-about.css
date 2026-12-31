@@ -168,6 +168,32 @@ body.booting #psl-about-btn {
   margin-top: 8px;
 }
 
+.psl-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.psl-about-links a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 197, 255, 0.25);
+  background: rgba(158, 197, 255, 0.08);
+  color: #cfe3ff;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.psl-about-links a:hover,
+.psl-about-links a:focus-visible {
+  background: rgba(158, 197, 255, 0.2);
+  border-color: rgba(158, 197, 255, 0.55);
+  color: #fff;
+  outline: none;
+}
+
 .psl-about-note {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.52);

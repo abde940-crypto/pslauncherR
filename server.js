@@ -26,6 +26,21 @@ app.use((req, res, next) => {
   next();
 });
 
+const CANONICAL_DIRS = new Set([
+  '/games',
+  '/themes',
+  '/remote-play-guide',
+  '/controllers',
+  '/faq',
+]);
+
+app.use((req, res, next) => {
+  if (req.method === 'GET' && CANONICAL_DIRS.has(req.path)) {
+    return res.redirect(301, req.path + '/');
+  }
+  next();
+});
+
 app.use(
   express.static(path.join(__dirname, 'public'), {
     dotfiles: 'ignore',
@@ -42,6 +57,9 @@ app.use(
         res.setHeader('Cache-Control', 'public, max-age=3600');
       } else if (rel === 'og-image.jpg') {
         res.setHeader('Cache-Control', 'public, max-age=604800');
+      } else if (rel.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1');
       }
     },
   })

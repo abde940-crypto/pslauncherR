@@ -1,9 +1,164 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://pslauncher.site/</loc>
     <lastmod>2026-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://pslauncher.site/og-image.jpg</image:loc>
+      <image:title>PS Launcher Simulator – Multi-Console UI Preview</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pslauncher.site/games/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/grand-theft-auto-vi/cover.webp</image:loc>
+      <image:title>Grand Theft Auto VI</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/ufc-6/cover.webp</image:loc>
+      <image:title>EA SPORTS UFC 6 Ultimate Edition</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/marvels-spider-man-2/cover.webp</image:loc>
+      <image:title>Marvel's Spider-Man 2</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/the-last-of-us-part-ii-remastered/cover.webp</image:loc>
+      <image:title>The Last of Us Part II Remastered</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/god-of-war-ragnarok/cover.webp</image:loc>
+      <image:title>God of War Ragnarök</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/astro-bot/cover.webp</image:loc>
+      <image:title>Astro Bot</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/red-dead-redemption-2/cover.webp</image:loc>
+      <image:title>Red Dead Redemption 2</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/black-myth-wukong/cover.webp</image:loc>
+      <image:title>Black Myth: Wukong</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/ea-sports-fc-27/cover.webp</image:loc>
+      <image:title>EA SPORTS FC 27</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/dragon-ball-sparking-zero/cover.webp</image:loc>
+      <image:title>DRAGON BALL: Sparking! ZERO</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/grand-theft-auto-v/cover.webp</image:loc>
+      <image:title>Grand Theft Auto V</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/call-of-duty/cover.webp</image:loc>
+      <image:title>Call of Duty</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/elden-ring/cover.webp</image:loc>
+      <image:title>Elden Ring</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/cyberpunk-2077/cover.webp</image:loc>
+      <image:title>Cyberpunk 2077</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/hogwarts-legacy/cover.webp</image:loc>
+      <image:title>Hogwarts Legacy</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/marvels-spider-man-miles-morales/cover.webp</image:loc>
+      <image:title>Marvel’s Spider-Man: Miles Morales</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/ghost-of-tsushima/cover.webp</image:loc>
+      <image:title>Ghost of Tsushima</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/resident-evil-4/cover.webp</image:loc>
+      <image:title>Resident Evil 4</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/horizon-forbidden-west/cover.webp</image:loc>
+      <image:title>Horizon Forbidden West</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/mortal-kombat-1/cover.webp</image:loc>
+      <image:title>Mortal Kombat 1</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/tekken-8/cover.webp</image:loc>
+      <image:title>TEKKEN 8</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/assassins-creed-shadows/cover.webp</image:loc>
+      <image:title>Assassin’s Creed Shadows</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/clair-obscur-expedition-33/cover.webp</image:loc>
+      <image:title>Clair Obscur: Expedition 33</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/forza-horizon-5/cover.webp</image:loc>
+      <image:title>Forza Horizon 5</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/assets/ps5/stellar-blade/cover.webp</image:loc>
+      <image:title>Stellar Blade</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pslauncher.site/themes/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://pslauncher.site/media/ps5theme/ps1-preview.png</image:loc>
+      <image:title>PS1 Theme Preview - PS Launcher Simulator</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/media/ps5theme/ps2-preview.png</image:loc>
+      <image:title>PS2 Theme Preview - PS Launcher Simulator</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/media/ps5theme/ps3-preview.png</image:loc>
+      <image:title>PS3 Theme Preview - PS Launcher Simulator</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/media/ps5theme/ps4-preview.png</image:loc>
+      <image:title>PS4 Theme Preview - PS Launcher Simulator</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://pslauncher.site/media/ps5theme/ps5-preview.png</image:loc>
+      <image:title>PS5 Theme Preview - PS Launcher Simulator</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pslauncher.site/remote-play-guide/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pslauncher.site/controllers/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pslauncher.site/faq/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
