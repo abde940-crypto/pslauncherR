@@ -25,6 +25,27 @@ app.use((req, res, next) => {
 });
 
 app.use(
+  express.static(path.join(__dirname, 'public'), {
+    dotfiles: 'ignore',
+    setHeaders(res, filePath) {
+      const rel = path.relative(path.join(__dirname, 'public'), filePath).replaceAll(path.sep, '/');
+      if (rel === 'manifest.json') {
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      } else if (rel === 'sitemap.xml') {
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      } else if (rel === 'robots.txt') {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      } else if (rel === 'og-image.jpg') {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      }
+    },
+  })
+);
+
+app.use(
   express.static(__dirname, {
     dotfiles: 'ignore',
     index: 'index.html',

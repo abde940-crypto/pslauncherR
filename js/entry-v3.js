@@ -19,7 +19,7 @@
  const dialog=document.createElement('dialog');
  dialog.id='metro-passcode';
  dialog.setAttribute('aria-labelledby','pass-title');
- dialog.innerHTML='<div class="pass-card"><div class="pass-logo">'+svg+'</div><h1 id="pass-title">Enter Passcode</h1><div class="pass-dots" aria-label="Four digits"><i></i><i></i><i></i><i></i></div><div role="status"></div><div class="pass-keys"></div><button class="pass-back">◯　Back</button></div>';
+ dialog.innerHTML='<div class="pass-card"><div class="pass-logo">'+svg+'</div><h2 id="pass-title">Enter Passcode</h2><div class="pass-dots" aria-label="Four digits"><i></i><i></i><i></i><i></i></div><div role="status"></div><div class="pass-keys"></div><button class="pass-back" type="button" aria-label="Back to launcher">◯　Back</button></div>';
  document.body.append(dialog);
  const keys=dialog.querySelector('.pass-keys'), status=dialog.querySelector('[role=status]');
  let digits='', busy=false, index=0, trigger, consoleKind='xbox', done=null;
@@ -44,8 +44,10 @@
  }
  for(const value of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫']){
    const b=document.createElement('button');
+   b.type='button';
    b.textContent=value;
    if(value==='⌫')b.setAttribute('aria-label','Delete digit');
+   else if(value==='Clear')b.setAttribute('aria-label','Clear passcode');
    b.onclick=()=>enter(value);
    b.onfocus=()=>index=Array.from(keys.children).indexOf(b);
    keys.append(b);

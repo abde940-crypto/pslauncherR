@@ -366,7 +366,9 @@
         icon.setAttribute('aria-hidden', 'true');
         const logo = document.createElement('img');
         logo.src = raw.network_icon || artwork;
-        logo.alt = '';
+        logo.alt = `${offer.title} icon`;
+        logo.loading = 'lazy';
+        logo.decoding = 'async';
         logo.onerror = () => { if (logo.src !== artwork) logo.src = artwork; };
         icon.append(logo);
 
@@ -571,7 +573,7 @@
     required = OFFER_CONFIG.requiredOffers;
     progress(0);
     dialog.querySelector('.ps-game').textContent = image.alt;
-    image.alt = '';
+    image.alt = (custom ? game.name : 'Grand Theft Auto VI') + ' cover art';
     list.replaceChildren();
     retry.hidden = true;
     dialog.showModal();
