@@ -21,6 +21,8 @@ app.use((req, res, next) => {
   if (BLOCKED_FILES.has(req.path) || req.path.startsWith('/node_modules')) {
     return res.status(404).end();
   }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
   next();
 });
 
@@ -51,11 +53,15 @@ app.use(
     index: 'index.html',
     setHeaders(res, filePath) {
       const rel = path.relative(__dirname, filePath).replaceAll(path.sep, '/');
-      if (
+      if (rel === 'index.html') {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1');
+      } else if (
         rel.startsWith('assets/') ||
         rel.startsWith('public/assets/') ||
         rel.startsWith('fonts/') ||
-        rel.startsWith('sounds/')
+        rel.startsWith('sounds/') ||
+        rel.startsWith('media/')
       ) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       } else if (rel === 'js/dist/chunk-6H3MMM2L.js') {
@@ -69,6 +75,8 @@ app.use(
 
 app.use((req, res) => {
   if (req.method === 'GET' && req.accepts('html') && !path.extname(req.path)) {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1');
     return res.sendFile(path.join(__dirname, 'index.html'));
   }
   res.status(404).end();

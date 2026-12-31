@@ -7,8 +7,19 @@
     window.metroGate.open(from, kind, logos[kind], done);
   };
   window.cinema = { active: false, label: text => text, toggle() {} };
-  const SEO_TITLE = 'PS Launcher – PlayStation UI Simulator | pslauncher.live';
+  const SEO_TITLE = 'PS Launcher – Multi-Console UI Simulator | pslauncher.live';
+  const SEO_DESC = 'Try PS Launcher, a free browser console launcher inspired by PS5, PS2, PS1, and Xbox dashboards with game library UI, media, and controller navigation.';
   const CANONICAL_ORIGIN = 'https://pslauncher.live';
+  const VIEW_META = {
+    Games: {
+      title: 'Games Library – PS Launcher UI Simulator | pslauncher.live',
+      desc: 'Browse the PS Launcher game library UI featuring 25 curated titles, animated PS5 backgrounds, classic PS1/PS2 themes, and controller navigation.'
+    },
+    Media: {
+      title: 'Media Hub – PS Launcher UI Simulator | pslauncher.live',
+      desc: 'Explore the Media hub inside PS Launcher, a free multi-console web launcher inspired by PlayStation (PS1, PS2, PS5) and Xbox interfaces.'
+    }
+  };
   document.title = SEO_TITLE;
 
   function syncCanonical() {
@@ -20,6 +31,18 @@
     if (ogUrl && ogUrl.getAttribute('content') !== url) ogUrl.setAttribute('content', url);
     const twUrl = document.querySelector('meta[name="twitter:url"]');
     if (twUrl && twUrl.getAttribute('content') !== url) twUrl.setAttribute('content', url);
+  }
+
+  let lastViewKey = '';
+  function syncViewMeta() {
+    const activeTab = document.querySelector('nav.tb-tabs .tb-tab.on, nav.tb-tabs .tb-tab[aria-selected="true"]');
+    const key = activeTab?.textContent?.trim() || '';
+    if (key === lastViewKey) return;
+    lastViewKey = key;
+    const meta = VIEW_META[key] || { title: SEO_TITLE, desc: SEO_DESC };
+    if (document.title !== meta.title) document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl && descEl.getAttribute('content') !== meta.desc) descEl.setAttribute('content', meta.desc);
   }
 
   function labelFromNode(el) {
@@ -68,11 +91,35 @@
     });
     root.querySelectorAll('img').forEach(img => {
       if (!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
-      if (!img.closest('#hero-bg') && !img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
+      if (img.closest('#hero-bg')) {
+        img.setAttribute('loading', 'eager');
+        img.setAttribute('fetchpriority', 'high');
+      } else if (!img.getAttribute('loading')) {
+        img.setAttribute('loading', 'lazy');
+      }
       if (!img.hasAttribute('alt') || img.getAttribute('alt') === '') {
         const label = labelFromNode(img);
         if (label) img.setAttribute('alt', label);
       }
+    });
+    syncViewMeta();
+  }
+
+  function wireAboutDialog() {
+    const btn = document.getElementById('psl-about-btn');
+    const dialog = document.getElementById('psl-about-dialog');
+    if (!btn || !dialog || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    const closeBtn = dialog.querySelector('.psl-about-close');
+    btn.addEventListener('click', () => {
+      if (!dialog.open) dialog.showModal();
+    });
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      btn.focus({ preventScroll: true });
     });
   }
 
@@ -90,13 +137,14 @@
   addEventListener('popstate', syncCanonical);
   addEventListener('DOMContentLoaded', () => {
     note();
+    wireAboutDialog();
     enhanceA11yAndPerf(document);
     const target = document.getElementById('app') || document.body;
     if (window.MutationObserver && target) {
       new MutationObserver(queueEnhance).observe(target, { childList: true, subtree: true });
     }
   });
-  if (document.readyState !== 'loading') setTimeout(() => { note(); enhanceA11yAndPerf(document); }, 0);
+  if (document.readyState !== 'loading') setTimeout(() => { note(); wireAboutDialog(); enhanceA11yAndPerf(document); }, 0);
   function note() {
     const status = document.querySelector('.offer-locker .locker-status');
     if (!status) return void setTimeout(note, 200);
@@ -108,6 +156,12 @@
   }
   const keys = { Escape: 'back', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
   addEventListener('keydown', e => {
+    const aboutDialog = document.getElementById('psl-about-dialog');
+    if (aboutDialog?.open) {
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') { e.preventDefault(); aboutDialog.close(); }
+      return;
+    }
     if (!document.querySelector('.offer-locker[open]') || e.target.tagName === 'VIDEO') return;
     e.stopImmediatePropagation();
     if (keys[e.key]) { e.preventDefault(); window.metroGate.handle(keys[e.key]); }
