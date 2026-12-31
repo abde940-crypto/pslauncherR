@@ -1,0 +1,27 @@
+{
+  "name": "PS Launcher",
+  "short_name": "PS Launcher",
+  "description": "PS Launcher Simulator – PlayStation UI Simulator Online featuring a PS5-inspired home screen with games, media, controller navigation, and user profiles.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#02030a",
+  "theme_color": "#070b22",
+  "categories": ["games", "entertainment"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/locker-icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
