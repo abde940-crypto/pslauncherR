@@ -1,7 +1,7 @@
 {
-  "name": "PS Launcher",
+  "name": "PS Launcher Simulator",
   "short_name": "PS Launcher",
-  "description": "PS Launcher is a free browser console launcher and multi-console UI simulator inspired by PlayStation (PS1, PS2, PS5) and Xbox dashboards with game library UI, media, and controller navigation.",
+  "description": "PS Launcher Simulator is a free browser console launcher and multi-console UI simulator inspired by PlayStation (PS1, PS2, PS5) and Xbox dashboards with game library UI, media, and controller navigation.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

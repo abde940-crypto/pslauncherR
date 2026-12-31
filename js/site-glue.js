@@ -7,17 +7,17 @@
     window.metroGate.open(from, kind, logos[kind], done);
   };
   window.cinema = { active: false, label: text => text, toggle() {} };
-  const SEO_TITLE = 'PS Launcher – Multi-Console UI Simulator | pslauncher.live';
-  const SEO_DESC = 'Try PS Launcher, a free browser console launcher inspired by PS5, PS2, PS1, and Xbox dashboards with game library UI, media, and controller navigation.';
-  const CANONICAL_ORIGIN = 'https://pslauncher.live';
+  const SEO_TITLE = 'PS Launcher Simulator – Multi-Console UI | pslauncher.site';
+  const SEO_DESC = 'PS Launcher Simulator is a free browser console launcher inspired by PS5, PS2, PS1, and Xbox dashboards with game library UI, media, and controller navigation.';
+  const CANONICAL_ORIGIN = 'https://pslauncher.site';
   const VIEW_META = {
     Games: {
-      title: 'Games Library – PS Launcher UI Simulator | pslauncher.live',
-      desc: 'Browse the PS Launcher game library UI featuring 25 curated titles, animated PS5 backgrounds, classic PS1/PS2 themes, and controller navigation.'
+      title: 'PS Launcher Simulator – Games Library | pslauncher.site',
+      desc: 'Browse the PS Launcher Simulator game library UI featuring 25 curated titles, animated PS5 backgrounds, classic PS1/PS2 themes, and controller navigation.'
     },
     Media: {
-      title: 'Media Hub – PS Launcher UI Simulator | pslauncher.live',
-      desc: 'Explore the Media hub inside PS Launcher, a free multi-console web launcher inspired by PlayStation (PS1, PS2, PS5) and Xbox interfaces.'
+      title: 'PS Launcher Simulator – Media Hub | pslauncher.site',
+      desc: 'Explore the Media hub inside PS Launcher Simulator, a free multi-console web launcher inspired by PlayStation (PS1, PS2, PS5) and Xbox interfaces.'
     }
   };
   document.title = SEO_TITLE;
