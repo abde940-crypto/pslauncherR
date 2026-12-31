@@ -21,23 +21,6 @@ app.use((req, res, next) => {
   if (BLOCKED_FILES.has(req.path) || req.path.startsWith('/node_modules')) {
     return res.status(404).end();
   }
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'same-origin');
-  next();
-});
-
-const CANONICAL_DIRS = new Set([
-  '/games',
-  '/themes',
-  '/remote-play-guide',
-  '/controllers',
-  '/faq',
-]);
-
-app.use((req, res, next) => {
-  if (req.method === 'GET' && CANONICAL_DIRS.has(req.path)) {
-    return res.redirect(301, req.path + '/');
-  }
   next();
 });
 
@@ -57,9 +40,6 @@ app.use(
         res.setHeader('Cache-Control', 'public, max-age=3600');
       } else if (rel === 'og-image.jpg') {
         res.setHeader('Cache-Control', 'public, max-age=604800');
-      } else if (rel.endsWith('.html')) {
-        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-        res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1');
       }
     },
   })
@@ -71,15 +51,11 @@ app.use(
     index: 'index.html',
     setHeaders(res, filePath) {
       const rel = path.relative(__dirname, filePath).replaceAll(path.sep, '/');
-      if (rel === 'index.html') {
-        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-        res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1');
-      } else if (
+      if (
         rel.startsWith('assets/') ||
         rel.startsWith('public/assets/') ||
         rel.startsWith('fonts/') ||
-        rel.startsWith('sounds/') ||
-        rel.startsWith('media/')
+        rel.startsWith('sounds/')
       ) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       } else if (rel === 'js/dist/chunk-6H3MMM2L.js') {
@@ -93,8 +69,6 @@ app.use(
 
 app.use((req, res) => {
   if (req.method === 'GET' && req.accepts('html') && !path.extname(req.path)) {
-    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-    res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1');
     return res.sendFile(path.join(__dirname, 'index.html'));
   }
   res.status(404).end();
